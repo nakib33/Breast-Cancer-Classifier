@@ -202,10 +202,7 @@ Example results from a recent run (114 test samples):
 | Model | Accuracy | Malignant Recall | AUC |
 |-------|----------|------------------|-----|
 | Logistic Regression | 0.956 | 0.976 | 0.995 |
-| SVM | 0.965 | 0.976 | 0.994 |
-| Random Forest | 0.947 | 0.929 (1.000 after tuning to 0.75) | 0.994 |
-| Gradient Boosting | 0.939 | 0.905 | 0.985 |
-| XGBoost | 0.956 | 0.905 (1.000 after tuning to 0.87) | 0.995 |
+
 
 After threshold tuning, selected model achieves 98 to 100 percent malignant recall with accuracy around 93 to 96 percent.
 
