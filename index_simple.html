@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breast Cancer Classifier - Simple</title>
+<style>
+/* Very Basic CSS - Easy to Understand */
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    margin: 0;
+    padding: 0;
+    color: #222;
+    line-height: 1.5;
+}
+header {
+    background: #4a6cf7;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+header h1 { margin: 0; font-size: 24px; }
+header p { margin: 5px 0 0; font-size: 14px; opacity: 0.9; }
+
+.container {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 0 15px;
+}
+.info-box {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+.info-box h3 { margin-top: 0; color: #4a6cf7; font-size: 16px; }
+.info-box p { font-size: 14px; color: #555; }
+
+.columns {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.box {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    flex: 1;
+    min-width: 300px;
+}
+.box h2 {
+    font-size: 16px;
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+}
+
+/* Form groups */
+.form-group {
+    margin-bottom: 12px;
+}
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: #444;
+}
+.form-group input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+.form-group input:focus {
+    border-color: #4a6cf7;
+    outline: none;
+}
+
+/* Groups grid */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.group-title {
+    background: #eef2ff;
+    padding: 8px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 15px 0 10px;
+    color: #4a6cf7;
+}
+
+/* Buttons */
+.btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.btn-primary {
+    background: #4a6cf7;
+    color: white;
+    width: 100%;
+}
+.btn-primary:hover { background: #3a5ce0; }
+.btn-small {
+    background: #eee;
+    font-size: 12px;
+    padding: 6px 10px;
+    margin-right: 5px;
+}
+.btn-small:hover { background: #ddd; }
+
+/* Result */
+.result {
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    display: none;
+}
+.result.malignant {
+    background: #ffe4e6;
+    border: 1px solid #fecdd3;
+    color: #991b1b;
+}
+.result.benign {
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+.result h3 { margin: 0 0 10px; }
+.prob {
+    background: white;
+    padding: 8px;
+    border-radius: 5px;
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.disclaimer {
+    background: #fff3cd;
+    border: 1px solid #ffe69c;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    margin-top: 20px;
+    color: #664d03;
+}
+footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: #888;
+}
+
+/* Simple responsive */
+@media (max-width: 700px) {
+    .grid-2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🧬 Breast Cancer Classifier</h1>
+    <p>Wisconsin WDBC Dataset - 30 FNA Features - Research Only</p>
+</header>
+
+<div class="container">
+
+    <!-- Info Section -->
+    <div class="info-box">
+        <h3>ℹ️ About This Project</h3>
+        <p>
+            This app classifies breast tumors as <b>Malignant</b> or <b>Benign</b> using 30 cell measurements from Fine Needle Aspirate (FNA) images.
+            Dataset: 569 samples (357 Benign, 212 Malignant). Model is tuned for <b>98% malignant recall</b> to avoid missing cancers.
+            <br><br>
+            <b>Feature Groups:</b><br>
+            • <b>Mean:</b> Average value of each feature<br>
+            • <b>Standard Error (SE):</b> Variation of measurement<br>
+            • <b>Worst:</b> Average of 3 largest values<br>
+            <b>Measurements:</b> radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension
+        </p>
+    </div>
+
+    <div class="columns">
+
+        <!-- Left: Input Form -->
+        <div class="box">
+            <h2>📝 Enter FNA Measurements</h2>
+            
+            <div>
+                <button class="btn-small" onclick="fillExample('benign')">Fill Benign Example</button>
+                <button class="btn-small" onclick="fillExample('malignant')">Fill Malignant Example</button>
+                <button class="btn-small" onclick="clearForm()">Clear</button>
+            </div>
+
+            <!-- Tabs simple -->
+            <div style="margin: 15px 0;">
+                <button class="btn-small" id="tab-mean" onclick="showTab('mean')" style="background:#4a6cf7;color:white">Mean (10)</button>
+                <button class="btn-small" id="tab-se" onclick="showTab('se')">SE (10)</button>
+                <button class="btn-small" id="tab-worst" onclick="showTab('worst')">Worst (10)</button>
+                <button class="btn-small" id="tab-all" onclick="showTab('all')">All 30</button>
+            </div>
+
+            <!-- Mean Group -->
+            <div id="group-mean">
+                <div class="group-title">Mean Values (average across nuclei)</div>
+                <div class="grid-2" id="inputs-mean"></div>
+            </div>
+
+            <!-- SE Group -->
+            <div id="group-se" style="display:none">
+                <div class="group-title">Standard Error (variation)</div>
+                <div class="grid-2" id="inputs-se"></div>
+            </div>
+
+            <!-- Worst Group -->
+            <div id="group-worst" style="display:none">
+                <div class="group-title">Worst Values (mean of 3 largest)</div>
+                <div class="grid-2" id="inputs-worst"></div>
+            </div>
+
+            <!-- All -->
+            <div id="group-all" style="display:none">
+                <div class="group-title">All 30 Features</div>
+                <div class="grid-2" id="inputs-all"></div>
+            </div>
+
+            <button class="btn btn-primary" style="margin-top:20px" onclick="predict()" id="predictBtn">Classify Tumor</button>
+
+            <p style="font-size:11px;color:#888;margin-top:10px">Fill all 30 fields. Use example buttons to test quickly.</p>
+        </div>
+
+        <!-- Right: Result -->
+        <div class="box">
+            <h2>📊 Result</h2>
+            
+            <div id="empty">
+                <p style="color:#888;text-align:center;padding:20px">
+                    Fill the form and click <b>Classify Tumor</b> to see result here.<br><br>
+                    Result will show:<br>
+                    • Prediction (Malignant/Benign)<br>
+                    • Probabilities<br>
+                    • Risk Level<br>
+                    • Model Used
+                </p>
+                <div style="text-align:center">
+                    <p style="font-size:12px;color:#aaa">Model Accuracy: <span id="acc">--</span> | Malignant Recall: <span id="rec">--</span> | AUC: <span id="auc">--</span></p>
+                </div>
+            </div>
+
+            <div id="result" class="result">
+                <h3 id="predText">Prediction</h3>
+                <div class="prob">Malignant Probability: <b id="probM">--</b></div>
+                <div class="prob">Benign Probability: <b id="probB">--</b></div>
+                <div class="prob">Confidence: <b id="conf">--</b></div>
+                <div class="prob">Risk Level: <b id="risk">--</b></div>
+                <div class="prob">Threshold Used: <b id="thresh">--</b></div>
+                <div class="prob">Model Used: <b id="model">--</b></div>
+                <p id="interpret" style="font-size:13px;margin-top:10px"></p>
+            </div>
+
+            <div class="info-box" style="margin-top:20px">
+                <h3>📁 Batch CSV Prediction</h3>
+                <p style="font-size:12px">Upload CSV file with 30 columns. Same names as inputs.</p>
+                <input type="file" id="csvFile" accept=".csv" onchange="batchPredict(event)" style="font-size:12px">
+                <div id="batchResult" style="margin-top:10px;font-size:12px;display:none"></div>
+            </div>
+
+            <div class="info-box">
+                <h3>🔍 Dataset Stats</h3>
+                <p style="font-size:12px" id="stats">Loading...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="disclaimer">
+        <b>⚠️ DISCLAIMER - RESEARCH ONLY:</b> This is NOT a medical diagnostic tool. Not FDA approved. For educational/portfolio purposes only. Do not use for real clinical decisions. Always consult doctors.
+    </div>
+</div>
+
+<footer>
+    Built with FastAPI + scikit-learn + XGBoost | Dataset: Kaggle WDBC | Notebook: breast_cancer_classification.ipynb | 2026
+</footer>
+
+<script>
+// Feature list - 30 features
+const FEATURES = [
+    'mean_radius', 'mean_texture', 'mean_perimeter', 'mean_area', 'mean_smoothness',
+    'mean_compactness', 'mean_concavity', 'mean_concave_points', 'mean_symmetry', 'mean_fractal_dimension',
+    'radius_error', 'texture_error', 'perimeter_error', 'area_error', 'smoothness_error',
+    'compactness_error', 'concavity_error', 'concave_points_error', 'symmetry_error', 'fractal_dimension_error',
+    'worst_radius', 'worst_texture', 'worst_perimeter', 'worst_area', 'worst_smoothness',
+    'worst_compactness', 'worst_concavity', 'worst_concave_points', 'worst_symmetry', 'worst_fractal_dimension'
+];
+
+// Short labels for UI
+const LABELS = {
+    'mean_radius':'Radius', 'mean_texture':'Texture', 'mean_perimeter':'Perimeter', 'mean_area':'Area',
+    'mean_smoothness':'Smoothness', 'mean_compactness':'Compactness', 'mean_concavity':'Concavity',
+    'mean_concave_points':'Concave Pts', 'mean_symmetry':'Symmetry', 'mean_fractal_dimension':'Fractal Dim',
+    'radius_error':'Radius SE', 'texture_error':'Texture SE', 'perimeter_error':'Perimeter SE',
+    'area_error':'Area SE', 'smoothness_error':'Smoothness SE', 'compactness_error':'Compactness SE',
+    'concavity_error':'Concavity SE', 'concave_points_error':'Concave SE', 'symmetry_error':'Symmetry SE',
+    'fractal_dimension_error':'Fractal SE',
+    'worst_radius':'Worst Radius', 'worst_texture':'Worst Texture', 'worst_perimeter':'Worst Perim',
+    'worst_area':'Worst Area', 'worst_smoothness':'Worst Smooth', 'worst_compactness':'Worst Compact',
+    'worst_concavity':'Worst Concavity', 'worst_concave_points':'Worst Concave', 'worst_symmetry':'Worst Symmetry',
+    'worst_fractal_dimension':'Worst Fractal'
+};
+
+// Create input fields - simple function
+function createInputs(containerId, filterFunc) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    FEATURES.filter(filterFunc).forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'form-group';
+        div.innerHTML = `
+            <label>${LABELS[f]} <span style="font-weight:normal;color:#888">(${f})</span></label>
+            <input type="number" step="any" data-feature="${f}" placeholder="0.0">
+        `;
+        container.appendChild(div);
+    });
+
+    // Sync all inputs with same feature (so tabs stay synced)
+    container.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+            const feat = e.target.dataset.feature;
+            const val = e.target.value;
+            document.querySelectorAll(`input[data-feature="${feat}"]`).forEach(other => {
+                if (other !== e.target) other.value = val;
+            });
+        });
+    });
+}
+
+// Initialize all input groups
+createInputs('inputs-mean', f => f.startsWith('mean_'));
+createInputs('inputs-se', f => f.endsWith('_error'));
+createInputs('inputs-worst', f => f.startsWith('worst_'));
+createInputs('inputs-all', f => true);
+
+// Tab switching - very simple
+function showTab(tab) {
+    // Hide all
+    document.getElementById('group-mean').style.display = 'none';
+    document.getElementById('group-se').style.display = 'none';
+    document.getElementById('group-worst').style.display = 'none';
+    document.getElementById('group-all').style.display = 'none';
+    // Reset buttons color
+    document.getElementById('tab-mean').style.background = '#eee';
+    document.getElementById('tab-mean').style.color = 'black';
+    document.getElementById('tab-se').style.background = '#eee';
+    document.getElementById('tab-se').style.color = 'black';
+    document.getElementById('tab-worst').style.background = '#eee';
+    document.getElementById('tab-worst').style.color = 'black';
+    document.getElementById('tab-all').style.background = '#eee';
+    document.getElementById('tab-all').style.color = 'black';
+
+    // Show selected
+    document.getElementById('group-' + tab).style.display = 'block';
+    document.getElementById('tab-' + tab).style.background = '#4a6cf7';
+    document.getElementById('tab-' + tab).style.color = 'white';
+}
+
+// Get form values
+function getFormValues() {
+    const values = {};
+    FEATURES.forEach(f => {
+        const el = document.querySelector(`input[data-feature="${f}"]`);
+        // Find any input with value
+        const filled = Array.from(document.querySelectorAll(`input[data-feature="${f}"]`)).find(i => i.value !== '');
+        values[f] = filled ? filled.value : (el ? el.value : '');
+    });
+    return values;
+}
+
+// Set form values
+function setFormValues(obj) {
+    FEATURES.forEach(f => {
+        document.querySelectorAll(`input[data-feature="${f}"]`).forEach(el => {
+            el.value = obj[f] !== undefined ? obj[f] : '';
+        });
+    });
+}
+
+// Clear form
+function clearForm() {
+    document.querySelectorAll('input[data-feature]').forEach(el => el.value = '');
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('empty').style.display = 'block';
+}
+
+// Example data
+const malignantExample = {
+    mean_radius: 17.99, mean_texture: 10.38, mean_perimeter: 122.8, mean_area: 1001,
+    mean_smoothness: 0.1184, mean_compactness: 0.2776, mean_concavity: 0.3001,
+    mean_concave_points: 0.1471, mean_symmetry: 0.2419, mean_fractal_dimension: 0.07871,
+    radius_error: 1.095, texture_error: 0.9053, perimeter_error: 8.589, area_error: 153.4,
+    smoothness_error: 0.006399, compactness_error: 0.04904, concavity_error: 0.05373,
+    concave_points_error: 0.01587, symmetry_error: 0.03003, fractal_dimension_error: 0.006193,
+    worst_radius: 25.38, worst_texture: 17.33, worst_perimeter: 184.6, worst_area: 2019,
+    worst_smoothness: 0.1622, worst_compactness: 0.6656, worst_concavity: 0.7119,
+    worst_concave_points: 0.2654, worst_symmetry: 0.4601, worst_fractal_dimension: 0.1189
+};
+const benignExample = {
+    mean_radius: 13.54, mean_texture: 14.36, mean_perimeter: 87.46, mean_area: 566.3,
+    mean_smoothness: 0.09779, mean_compactness: 0.08129, mean_concavity: 0.06664,
+    mean_concave_points: 0.04781, mean_symmetry: 0.1885, mean_fractal_dimension: 0.05766,
+    radius_error: 0.2699, texture_error: 0.7886, perimeter_error: 2.058, area_error: 23.56,
+    smoothness_error: 0.008462, compactness_error: 0.0146, concavity_error: 0.02387,
+    concave_points_error: 0.01315, symmetry_error: 0.0198, fractal_dimension_error: 0.0023,
+    worst_radius: 15.11, worst_texture: 19.26, worst_perimeter: 99.7, worst_area: 711.2,
+    worst_smoothness: 0.144, worst_compactness: 0.1773, worst_concavity: 0.239,
+    worst_concave_points: 0.1288, worst_symmetry: 0.2977, worst_fractal_dimension: 0.07259
+};
+
+function fillExample(type) {
+    if (type === 'malignant') setFormValues(malignantExample);
+    else setFormValues(benignExample);
+}
+
+// Prediction function - simple
+async function predict() {
+    const values = getFormValues();
+    // Check if all filled
+    for (let f of FEATURES) {
+        if (values[f] === '' || isNaN(parseFloat(values[f]))) {
+            alert('Please fill all fields. Missing: ' + f);
+            return;
+        }
+    }
+    // Prepare JSON
+    const payload = {};
+    FEATURES.forEach(f => payload[f] = parseFloat(values[f]));
+
+    const btn = document.getElementById('predictBtn');
+    btn.textContent = 'Predicting...';
+    btn.disabled = true;
+
+    try {
+        const response = await fetch('/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!response.ok) {
+            const err = await response.json();
+            throw new Error(err.detail || 'Prediction failed');
+        }
+        const data = await response.json();
+        showResult(data);
+    } catch (e) {
+        alert('Error: ' + e.message);
+    } finally {
+        btn.textContent = 'Classify Tumor';
+        btn.disabled = false;
+    }
+}
+
+function showResult(data) {
+    document.getElementById('empty').style.display = 'none';
+    const resultDiv = document.getElementById('result');
+    resultDiv.style.display = 'block';
+    resultDiv.className = 'result ' + (data.prediction === 'Malignant' ? 'malignant' : 'benign');
+
+    document.getElementById('predText').textContent = data.prediction === 'Malignant' ? '🔴 Malignant Tumor Detected' : '🟢 Benign Tumor Detected';
+    document.getElementById('probM').textContent = (data.probability_malignant * 100).toFixed(1) + '%';
+    document.getElementById('probB').textContent = (data.probability_benign * 100).toFixed(1) + '%';
+    document.getElementById('conf').textContent = data.confidence;
+    document.getElementById('risk').textContent = data.risk_level;
+    document.getElementById('thresh').textContent = data.threshold_used;
+    document.getElementById('model').textContent = data.model_used;
+    document.getElementById('interpret').textContent = data.interpretation;
+}
+
+// Load model info and stats - simple fetch
+async function loadInfo() {
+    try {
+        const res = await fetch('/model-info');
+        if (res.ok) {
+            const data = await res.json();
+            document.getElementById('acc').textContent = (data.accuracy * 100).toFixed(1) + '%';
+            document.getElementById('rec').textContent = (data.malignant_recall * 100).toFixed(1) + '%';
+            document.getElementById('auc').textContent = data.auc.toFixed(3);
+        }
+        const res2 = await fetch('/stats');
+        if (res2.ok) {
+            const stats = await res2.json();
+            document.getElementById('stats').innerHTML = `
+                Total Samples: <b>${stats.total_samples}</b><br>
+                Benign: <b>${stats.benign}</b> (${(stats.benign/stats.total_samples*100).toFixed(1)}%)<br>
+                Malignant: <b>${stats.malignant}</b> (${(stats.malignant/stats.total_samples*100).toFixed(1)}%)<br>
+                Features: 30
+            `;
+        }
+    } catch (e) {
+        console.log(e);
+    }
+}
+
+// Batch prediction - simple
+async function batchPredict(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+        const res = await fetch('/predict/batch', { method: 'POST', body: formData });
+        if (!res.ok) throw new Error('Batch failed');
+        const data = await res.json();
+        const div = document.getElementById('batchResult');
+        div.style.display = 'block';
+        div.innerHTML = `
+            Total: ${data.summary.total}, Malignant: ${data.summary.malignant}, Benign: ${data.summary.benign}<br>
+            ${data.predictions.slice(0,5).map(r => `Row ${r.row}: ${r.prediction} (${(r.prob_malignant*100).toFixed(1)}%)`).join('<br>')}
+            ${data.predictions.length > 5 ? '<br>... and ' + (data.predictions.length-5) + ' more' : ''}
+        `;
+    } catch (e) {
+        alert('Batch error: ' + e.message);
+    }
+    event.target.value = '';
+}
+
+// Initialize
+loadInfo();
+</script>
+</body>
+</html>

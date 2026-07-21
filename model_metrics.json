@@ -1,0 +1,111 @@
+{
+  "best_model": "RandomForest",
+  "threshold": 0.7499999999999997,
+  "accuracy": 0.9473684210526315,
+  "malignant_recall": 0.9285714285714286,
+  "benign_recall": 0.9583333333333334,
+  "auc": 0.9937169312169312,
+  "confusion_matrix": [
+    [
+      39,
+      3
+    ],
+    [
+      3,
+      69
+    ]
+  ],
+  "all_models": {
+    "LogisticRegression": {
+      "accuracy": 0.956140350877193,
+      "recall_malignant": 0.9761904761904762,
+      "recall_benign": 0.9444444444444444,
+      "auc": 0.9953703703703703
+    },
+    "SVM": {
+      "accuracy": 0.9649122807017544,
+      "recall_malignant": 0.9761904761904762,
+      "recall_benign": 0.9583333333333334,
+      "auc": 0.9940476190476191
+    },
+    "RandomForest": {
+      "accuracy": 0.9473684210526315,
+      "recall_malignant": 0.9285714285714286,
+      "recall_benign": 0.9583333333333334,
+      "auc": 0.9937169312169312
+    },
+    "GradientBoosting": {
+      "accuracy": 0.9385964912280702,
+      "recall_malignant": 0.9047619047619048,
+      "recall_benign": 0.9583333333333334,
+      "auc": 0.9854497354497355
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "worst_perimeter",
+      "importance": 0.14325675662393283
+    },
+    {
+      "feature": "worst_area",
+      "importance": 0.13083611998192232
+    },
+    {
+      "feature": "worst_concave_points",
+      "importance": 0.10620827224170691
+    },
+    {
+      "feature": "mean_concave_points",
+      "importance": 0.09627741120525884
+    },
+    {
+      "feature": "worst_radius",
+      "importance": 0.08203544238643339
+    },
+    {
+      "feature": "mean_concavity",
+      "importance": 0.05292754102119814
+    },
+    {
+      "feature": "mean_perimeter",
+      "importance": 0.04806036784784114
+    },
+    {
+      "feature": "mean_radius",
+      "importance": 0.04595287055513175
+    },
+    {
+      "feature": "mean_area",
+      "importance": 0.042867582471114996
+    },
+    {
+      "feature": "worst_concavity",
+      "importance": 0.04275243687882436
+    },
+    {
+      "feature": "area_error",
+      "importance": 0.0412709485118554
+    },
+    {
+      "feature": "worst_texture",
+      "importance": 0.019439109141202702
+    },
+    {
+      "feature": "mean_compactness",
+      "importance": 0.019038050648330324
+    },
+    {
+      "feature": "worst_compactness",
+      "importance": 0.0158489290176791
+    },
+    {
+      "feature": "mean_texture",
+      "importance": 0.014854310251836075
+    }
+  ],
+  "stats": {
+    "total_samples": 569,
+    "benign": 357,
+    "malignant": 212
+  }
+}
