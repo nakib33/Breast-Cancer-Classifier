@@ -317,9 +317,6 @@ The authors are not liable for any use or misuse of this code, model, or interfa
 - Original project inspiration: https://github.com/ayanchyaziz123/breast-cancer-classifier
 - This version is a complete rewrite with notebook-based workflow, Kaggle direct download, threshold tuning for 98 percent malignant recall, and simple web interface. All code is original and written for clarity and educational value.
 
-## License
-
-MIT License - Free for educational and portfolio use with attribution.
 
 ---
 Built for health AI education and learning purposes.
