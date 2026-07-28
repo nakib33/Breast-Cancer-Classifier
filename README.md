@@ -186,9 +186,6 @@ After threshold tuning (e.g., 0.65 for benign), selected model achieves **≥98%
 - Original inspiration: https://github.com/ayanchyaziz123/breast-cancer-classifier
 - This version: completely rewritten with enhanced training, Kaggle downloader, and dynamic UI (no direct copy, all code original)
 
-## 📜 License
-
-MIT - For educational portfolio use.
 
 ---
 Built with ❤️ for health AI education | 2026
